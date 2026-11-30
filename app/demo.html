@@ -1,0 +1,295 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Medical Insurance Risk Predictor</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #080d18;
+      color: #f2f5ff;
+      font-family: "Segoe UI", Arial, sans-serif;
+      min-height: 100vh;
+      padding: 45px 20px;
+    }
+    .container { max-width: 920px; margin: auto; }
+    .tag {
+      display: inline-block;
+      padding: 8px 13px;
+      border: 1px solid #245c65;
+      border-radius: 30px;
+      color: #65e3cc;
+      font-size: 12px;
+      letter-spacing: 1px;
+    }
+    h1 {
+      font-size: clamp(30px, 5vw, 48px);
+      line-height: 1.15;
+      margin: 20px 0 12px;
+    }
+    .subtitle {
+      color: #a2aec5;
+      line-height: 1.7;
+      max-width: 650px;
+      margin-bottom: 32px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 22px;
+    }
+    .card {
+      background: #111a2a;
+      border: 1px solid #263348;
+      border-radius: 20px;
+      padding: 26px;
+    }
+    h2 { font-size: 19px; margin: 0 0 22px; }
+    .fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: #b8c4d8;
+      margin-bottom: 8px;
+    }
+    input, select {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #34425a;
+      border-radius: 10px;
+      background: #0a1220;
+      color: #fff;
+      font-size: 15px;
+    }
+    input:focus, select:focus {
+      outline: 2px solid #47d6bd;
+      outline-offset: 1px;
+    }
+    button {
+      width: 100%;
+      margin-top: 26px;
+      padding: 15px;
+      background: #5ae0c7;
+      color: #071321;
+      border: 0;
+      border-radius: 11px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: #8cf5e1; }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    .result {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      min-height: 290px;
+    }
+    .result-label {
+      color: #a2aec5;
+      font-size: 13px;
+      letter-spacing: 0.6px;
+    }
+    .probability {
+      font-size: 64px;
+      font-weight: 750;
+      margin: 20px 0;
+      color: #5ae0c7;
+    }
+    .status { font-weight: 600; font-size: 15px; }
+    .message {
+      font-size: 13px;
+      line-height: 1.7;
+      color: #a2aec5;
+      margin-top: 18px;
+    }
+    .footer {
+      margin-top: 28px;
+      color: #8492aa;
+      font-size: 12px;
+      line-height: 1.8;
+    }
+    a { color: #5ae0c7; text-decoration: none; }
+    @media (max-width: 700px) {
+      .layout { grid-template-columns: 1fr; }
+      .fields { grid-template-columns: 1fr; }
+      body { padding-top: 25px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="tag">MACHINE LEARNING · LIVE DEMO</div>
+
+    <h1>Medical Insurance<br>Risk Predictor</h1>
+    <p class="subtitle">
+      Explore a CatBoost machine learning model deployed
+      with FastAPI, Docker and AWS.
+      Enter sample customer details to estimate the probability
+      of high medical insurance charges.
+    </p>
+
+    <div class="layout">
+      <section class="card">
+        <h2>Customer Information</h2>
+
+        <form id="predictionForm">
+          <div class="fields">
+            <div>
+              <label for="age">Age</label>
+              <input id="age" type="number"
+                     min="18" max="100"
+                     value="55" required>
+            </div>
+
+            <div>
+              <label for="sex">Sex</label>
+              <select id="sex">
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="bmi">BMI</label>
+              <input id="bmi" type="number"
+                     min="10" max="60" step="0.1"
+                     value="36.5" required>
+            </div>
+
+            <div>
+              <label for="children">Children</label>
+              <input id="children" type="number"
+                     min="0" max="10"
+                     value="2" required>
+            </div>
+
+            <div>
+              <label for="smoker">Smoking Status</label>
+              <select id="smoker">
+                <option value="yes">Smoker</option>
+                <option value="no">Non-smoker</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="region">Region</label>
+              <select id="region">
+                <option value="southeast">Southeast</option>
+                <option value="southwest">Southwest</option>
+                <option value="northeast">Northeast</option>
+                <option value="northwest">Northwest</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" id="predictButton">
+            Predict Risk
+          </button>
+        </form>
+      </section>
+
+      <section class="card result" aria-live="polite">
+        <div class="result-label">
+          HIGH-COST PROBABILITY
+        </div>
+
+        <div id="probability" class="probability">—</div>
+
+        <div id="riskStatus" class="status">
+          Awaiting prediction
+        </div>
+
+        <p id="resultMessage" class="message">
+          Enter customer information and click
+          Predict Risk to see the model output.
+        </p>
+      </section>
+    </div>
+
+    <footer class="footer">
+      Educational demonstration only. Not intended for clinical,
+      pricing or insurance underwriting decisions.
+      High cost means charges above $20,000 in the sample dataset.
+      <p>
+        Built with Python, CatBoost, FastAPI, Docker &amp; AWS EC2.
+        <a href="https://github.com/jeyhunaliyevv/ml-model-deployment-fastapi-docker"
+           target="_blank" rel="noopener noreferrer">
+          View Source on GitHub
+        </a>
+      </p>
+    </footer>
+  </main>
+
+  <script>
+    const form = document.getElementById("predictionForm");
+    const button = document.getElementById("predictButton");
+    const probability = document.getElementById("probability");
+    const status = document.getElementById("riskStatus");
+    const message = document.getElementById("resultMessage");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const data = {
+        age: Number(document.getElementById("age").value),
+        sex: document.getElementById("sex").value,
+        bmi: Number(document.getElementById("bmi").value),
+        children: Number(document.getElementById("children").value),
+        smoker: document.getElementById("smoker").value,
+        region: document.getElementById("region").value
+      };
+
+      button.disabled = true;
+      button.textContent = "Calculating...";
+      probability.textContent = "—";
+      status.textContent = "Processing prediction...";
+      message.textContent = "";
+
+      try {
+        const response = await fetch("/demo/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+
+        if (!response.ok) {
+          throw new Error("Prediction unavailable. Please try again.");
+        }
+
+        const result = await response.json();
+        const percent = result.high_cost_probability * 100;
+        const highRisk = result.predicted_high_cost;
+
+        probability.textContent = percent.toFixed(2) + "%";
+        probability.style.color = highRisk ? "#ff9292" : "#5ae0c7";
+
+        status.textContent = highRisk
+          ? "Higher predicted cost risk"
+          : "Lower predicted cost risk";
+
+        message.textContent =
+          "Model estimate for charges exceeding $" +
+          Number(result.threshold_usd).toLocaleString() +
+          ". This is not an insurance quote.";
+
+      } catch (error) {
+        probability.textContent = "—";
+        status.textContent = "Unable to predict";
+        message.textContent = error.message;
+      } finally {
+        button.disabled = false;
+        button.textContent = "Predict Risk";
+      }
+    });
+  </script>
+</body>
+</html>

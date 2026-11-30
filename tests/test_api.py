@@ -113,3 +113,29 @@ def test_prediction_failure(client, monkeypatch):
 
     assert r.status_code == 500
     assert r.json()["detail"] == "Prediction failed"
+def test_demo_page(client):
+    response = client.get("/demo")
+    assert response.status_code == 200
+    assert "Medical Insurance Risk Predictor" in response.text
+
+
+def test_demo_prediction_without_api_key(client):
+    with TestClient(app) as anonymous_client:
+        response = anonymous_client.post("/demo/predict", json=VALID)
+
+    assert response.status_code == 200
+    assert response.json()["high_cost_probability"] == 0.88
+
+
+def test_demo_rate_limit(client, monkeypatch):
+    from collections import deque
+    from app import main as api_module
+
+    monkeypatch.setattr(api_module, "_demo_requests", deque())
+    monkeypatch.setattr(api_module, "_DEMO_LIMIT", 1)
+
+    first = client.post("/demo/predict", json=VALID)
+    second = client.post("/demo/predict", json=VALID)
+
+    assert first.status_code == 200
+    assert second.status_code == 429
