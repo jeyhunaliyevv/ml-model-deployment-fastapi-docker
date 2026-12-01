@@ -46,7 +46,7 @@ jobs:
 
       - name: Verify Docker health and prediction
         run: |
-          docker run -d --name mlapi -p 8000:8000 medical-risk-api:ci
+          docker run -d --name mlapi -p 127.0.0.1:8000:8000 -e PREDICTION_API_KEY=ci-test-only-key medical-risk-api:ci
 
           python - <<'PYCI'
           import time
@@ -88,7 +88,10 @@ jobs:
           req = urllib.request.Request(
               base + '/predict',
               data=json.dumps(record).encode(),
-              headers={'Content-Type': 'application/json'},
+              headers={
+                  'Content-Type': 'application/json',
+                  'X-API-Key': 'ci-test-only-key'
+              },
               method='POST'
           )
 
