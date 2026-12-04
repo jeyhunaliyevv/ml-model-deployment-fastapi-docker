@@ -1,5 +1,6 @@
 # Medical Insurance Risk — ML Model Deployment
 
+
 [![API Tests and Docker Build](https://github.com/jeyhunaliyevv/ml-model-deployment-fastapi-docker/actions/workflows/ci.yml/badge.svg)](https://github.com/jeyhunaliyevv/ml-model-deployment-fastapi-docker/actions/workflows/ci.yml)
 
 An end-to-end ML engineering project demonstrating **CatBoost model deployment on AWS EC2** using FastAPI, Docker, HTTPS, and automated testing.
